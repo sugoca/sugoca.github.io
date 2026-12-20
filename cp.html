@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CP比價</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:8px}
+.bar{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+button,select{font-size:16px;padding:6px 12px}
+.calc{background:#2e9e44;color:#fff;border:0;border-radius:6px;font-weight:700;margin-left:auto}
+.g{background:#fff8dc;border:2px solid #ddd;border-radius:8px;padding:8px;margin-bottom:8px}
+.g.best{border-color:#2e9e44;background:#eaffea}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+input{font-size:20px;text-align:center;padding:6px;width:110px}
+.u{width:90px}.note{width:100%;text-align:left;font-size:16px;margin-top:6px}
+.r{font-size:15px;margin-top:4px}.r b{color:#d00}.r span{color:#06c}
+.tag{color:#2e9e44;font-weight:700}
+</style></head><body>
+<div class="bar">
+<label>比較數量 <select id="n"></select></label>
+<button class="calc" onclick="calc()">計算 / 比價</button>
+</div>
+<div id="box"></div>
+<button class="calc" style="width:100%;padding:10px;margin:0" onclick="calc()">計算 / 比價</button>
+<script>
+let N=3,data=[];
+const $=id=>document.getElementById(id);
+for(let i=3;i<=10;i++)$('n').innerHTML+=`<option>${i}</option>`;
+function blank(){return{p:'',u1:'',u2:'',u3:'',note:''}}
+function render(){
+ while(data.length<N)data.push(blank());data=data.slice(0,N);
+ $('box').innerHTML=data.map((d,i)=>`
+ <div class="g" id="g${i}"><div class="row">
+ <label>價格</label><input inputmode="decimal" value="${d.p}" oninput="data[${i}].p=this.value;calc()">
+ <label>單位</label>
+ <input class="u" inputmode="decimal" value="${d.u1}" oninput="data[${i}].u1=this.value;calc()">x
+ <input class="u" inputmode="decimal" value="${d.u2}" oninput="data[${i}].u2=this.value;calc()">x
+ <input class="u" inputmode="decimal" value="${d.u3}" oninput="data[${i}].u3=this.value;calc()">
+ <span class="tag" id="t${i}"></span></div>
+ <div class="r" id="r${i}"></div>
+ <input class="note" placeholder="備註" value="${d.note.replaceAll('"','&quot;')}" oninput="data[${i}].note=this.value">
+ </div>`).join('');calc();
+}
+function calc(){
+ let vals=data.map(d=>{
+  let p=parseFloat(d.p),u=(parseFloat(d.u1)||1)*(parseFloat(d.u2)||1)*(parseFloat(d.u3)||1);
+  return p>0?{cp:u/p,per:p/u}:null});
+ let max=Math.max(...vals.map(v=>v?v.cp:-1));
+ vals.forEach((v,i)=>{
+  $('r'+i).innerHTML=v?`每元 <b>${v.cp.toFixed(3)}</b> 單位　每單位 <span>${v.per.toFixed(2)}</span> 元`:'';
+  let best=v&&v.cp===max;
+  $('g'+i).classList.toggle('best',!!best);
+  $('t'+i).textContent=best?'★最划算':'';
+ });
+}
+$('n').onchange=e=>{N=+e.target.value;render()};
+render();
+</script></body></html>
