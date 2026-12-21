@@ -1,0 +1,37 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>LessPass</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;display:grid;place-items:center;min-height:100vh}main{width:min(92vw,380px)}input,button{box-sizing:border-box;width:100%;padding:10px;margin:5px 0;font:inherit}label{display:inline-block;margin:6px 10px 6px 0}label input{width:auto}.r,.n{display:flex;gap:6px;align-items:center}.r input{font-family:monospace;flex:1;min-width:0}.r button{width:auto;flex:none}#f{font-size:20px;letter-spacing:2px;white-space:nowrap;flex:none;cursor:pointer;user-select:none}</style>
+<main>
+<input id=s placeholder=Site autocomplete=off>
+<input id=l placeholder=Login autocomplete=off>
+<div class=r><input id=m type=password placeholder="Master password"><span id=f title="顯示/隱藏">👁👁👁👁</span></div>
+<div class=n><input id=len type=number value=16 min=5 max=35 title=Length><input id=c type=number value=1 min=1 title=Counter></div>
+<label><input type=checkbox id=a checked> a-z</label><label><input type=checkbox id=b checked> A-Z</label><label><input type=checkbox id=d checked> 0-9</label><label><input type=checkbox id=y checked> #</label>
+<div class=r><input id=o readonly placeholder=Password><button id=cp>Copy</button></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),E=new TextEncoder();let t;
+const S=[...'🐶🐱🐭🐹🐰🦊🐻🐼🐨🐯🦁🐸🍎🍐🍋🍇🍓🍒🍑🍍🥝🥥🥕🌽🚗🚀🚲🎸🎺🏀🎲🔑⌚📷💡🔔🌲🌵🌻🌹🍄⚡❄🔥💧⭐'];
+async function fp(){
+ if(!$('m').value){$('f').textContent='👁👁👁👁';return}
+ const k=await crypto.subtle.importKey('raw',E.encode($('m').value),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const b=new Uint8Array(await crypto.subtle.sign('HMAC',k,new Uint8Array()));
+ $('f').textContent=[0,1,2,3].map(i=>S[b[i]%S.length]).join('');
+}
+async function gen(){
+ const sets=[];if($('a').checked)sets.push('abcdefghijklmnopqrstuvwxyz');if($('b').checked)sets.push('ABCDEFGHIJKLMNOPQRSTUVWXYZ');if($('d').checked)sets.push('0123456789');if($('y').checked)sets.push('!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~');
+ if(!sets.length||!$('m').value){$('o').value='';return}
+ const len=Math.max(5,Math.min(35,+$('len').value||16)),cnt=Math.max(1,+$('c').value||1);
+ const key=await crypto.subtle.importKey('raw',E.encode($('m').value),'PBKDF2',false,['deriveBits']);
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:100000,salt:E.encode($('s').value+$('l').value+cnt.toString(16))},key,256);
+ let q=0n;for(const x of new Uint8Array(bits))q=q<<8n|BigInt(x);
+ const chars=sets.join(''),out=[];
+ for(let i=0;i<len-sets.length;i++){out.push(chars[Number(q%BigInt(chars.length))]);q/=BigInt(chars.length)}
+ const add=sets.map(s=>{const ch=s[Number(q%BigInt(s.length))];q/=BigInt(s.length);return ch});
+ for(const ch of add){const r=Number(q%BigInt(out.length));q/=BigInt(out.length);out.splice(r,0,ch)}
+ $('o').value=out.join('');
+}
+document.querySelectorAll('input').forEach(e=>e.oninput=()=>{clearTimeout(t);t=setTimeout(gen,200)});
+$('m').addEventListener('input',fp);
+$('f').onclick=()=>$('m').type=$('m').type=='password'?'text':'password';
+$('cp').onclick=()=>navigator.clipboard.writeText($('o').value);
+</script>
