@@ -1,41 +1,66 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>計算器</title><style>
-*{box-sizing:border-box} :root{--bg:#f3f4f6;--card:#fff;--txt:#111827;--mut:#6b7280;--btn:#eef2f7;--op:#ff9f0a;--eq:#111827;--eqt:#fff} [data-t="dark"]{--bg:#0b0f14;--card:#161d27;--txt:#f9fafb;--mut:#9ca3af;--btn:#232e3d;--op:#ff9f0a;--eq:#f9fafb;--eqt:#111827}
-body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;min-height:100dvh;display:flex;justify-content:center;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
-.wrap{width:100%;max-width:420px;display:flex;flex-direction:column;gap:8px;padding:14px 0 18px;justify-content:center;min-height:100dvh}
-#themeBtn{align-self:flex-end;border:0;background:transparent;color:var(--mut);font-size:18px;padding:4px 8px;cursor:pointer}
-.card{background:var(--card);border-radius:24px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
-.expr{min-height:28px;text-align:right;color:var(--mut);font-size:18px;overflow-x:auto;white-space:nowrap}.res{min-height:52px;text-align:right;font-size:44px;font-weight:800;overflow-x:auto;white-space:nowrap}
-.row{display:flex;gap:8px;margin-top:10px}.row button{flex:1;border:0;background:var(--btn);color:var(--txt);height:62px;border-radius:16px;font-size:22px;cursor:pointer}.row button:active{transform:scale(.96)}.op{color:var(--op)!important;font-weight:800}.eq{background:var(--eq)!important;color:var(--eqt)!important}.small{font-size:15px}
-.hist{background:var(--card);border-radius:20px;padding:14px}.hist h3{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between}.hist h3 button{border:0;background:transparent;color:#ef4444;cursor:pointer}.item{padding:9px 6px;border-top:1px solid #e5e7eb;cursor:pointer;text-align:right}.item div:first-child{color:var(--mut);font-size:13px}.item div:last-child{font-weight:700}
-@media(min-width:768px){.wrap{max-width:440px}.row button{height:68px}.res{font-size:52px}}
-</style></head><body><div class="wrap"><button id="themeBtn" aria-label="theme">◐</button>
-<div class="card"><div class="expr" id="expr"></div><div class="res" id="res">0</div>
-<div class="row"><button data-k="C" class="small">C</button><button data-k="(">(</button><button data-k=")">)</button><button data-k="⌫" class="op">⌫</button></div>
+<html lang="zh-Hant"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>計算器</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f3f4f6;--card:#fff;--txt:#111827;--mut:#6b7280;--btn:#eef2f7;--op:#ff9f0a;--eq:#111827;--eqt:#fff}
+[data-t="dark"]{--bg:#0b0f14;--card:#161d27;--txt:#f9fafb;--mut:#9ca3af;--btn:#232e3d;--eq:#f9fafb;--eqt:#111827}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;min-height:100dvh;display:flex;justify-content:center;padding:0 12px}
+.wrap{width:100%;max-width:420px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+#themeBtn{align-self:flex-end;border:0;background:transparent;color:var(--mut);font-size:18px;cursor:pointer}
+.card{background:var(--card);border-radius:24px;padding:18px}
+.expr{min-height:28px;text-align:right;color:var(--mut);font-size:18px;overflow-x:auto;white-space:nowrap}
+.res{min-height:52px;text-align:right;font-size:44px;font-weight:800;overflow-x:auto;white-space:nowrap}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{flex:1;border:0;background:var(--btn);color:var(--txt);height:62px;border-radius:16px;font-size:22px;cursor:pointer}
+.row button:active{transform:scale(.96)}
+.op{color:var(--op);font-weight:800}
+.eq{background:var(--eq)!important;color:var(--eqt)!important}
+@media(min-width:768px){.row button{height:68px}.res{font-size:52px}}
+</style></head><body>
+<div class="wrap">
+<button id="themeBtn">◐</button>
+<div class="card">
+<div class="expr" id="expr"></div><div class="res" id="res">0</div>
+<div class="row"><button data-k="C">C</button><button data-k="(">(</button><button data-k=")">)</button><button data-k="⌫" class="op">⌫</button></div>
 <div class="row"><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="÷" class="op">÷</button></div>
 <div class="row"><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="×" class="op">×</button></div>
-<div class="row"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="-" class="op">−</button></div>
+<div class="row"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="−" class="op">−</button></div>
 <div class="row"><button data-k="0">0</button><button data-k=".">.</button><button data-k="%">%</button><button data-k="+" class="op">+</button></div>
-<div class="row"><button data-k="±" class="small">+/−</button><button data-k="=" class="eq" style="flex:2">=</button></div></div>
-</div>
+<div class="row"><button data-k="±">+/−</button><button data-k="=" class="eq" style="flex:2">=</button></div>
+</div></div>
 <script>
-let expr='', hist=JSON.parse(localStorage.getItem('calc_hist')||'[]'), theme=localStorage.getItem('calc_theme')||'light';
-const $=id=>document.getElementById(id);
-function fmt(n){if(!isFinite(n))return '錯誤';return Number(n).toLocaleString('en-US',{maximumFractionDigits:10})}
-function calc(s){try{let e=s.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/%/g,'/100');if(!e)return 0;let v=Function('return '+e)();return v}catch(e){return NaN}}
-function isComplete(e){ return e!=='' && !/[+\-×÷\u2212\u0028]$/.test(e) && (e.match(/\(/g)||[]).length===(e.match(/\)/g)||[]).length; }
-function render(){ $('expr').textContent=expr||''; if(!expr){$('res').textContent='0';return;} if(!isComplete(expr)){ // 還沒打完：只顯示目前打到的最後一個數字，不算、不報錯
-  let m=expr.match(/(\d+\.?\d*%?)$/); $('res').textContent=m?fmt(calc(m[0])):'0'; return; } let v=calc(expr); $('res').textContent=isNaN(v)?'0':fmt(v); }
-function renderHist(){ return; if(false){ $('hist').innerHTML=hist.length?hist.map((h,i)=>`<div class="item" data-i="${i}"><div>${h.e}</div><div>= ${h.r}</div></div>`).join(''):'<div style="color:var(--mut);font-size:13px">尚無紀錄</div>'; document.querySelectorAll('.item').forEach(el=>el.onclick=()=>{expr=hist[+el.dataset.i].e;render()}); } }
-function press(k){ if(k==='C'){expr=''} else if(k==='⌫'){expr=expr.slice(0,-1)} else if(k==='='){ if(!isComplete(expr)){return;} let v=calc(expr); if(isNaN(v)||!isFinite(v)){ $('res').textContent='錯誤'; return;} hist.unshift({e:expr,r:fmt(v)}); hist=hist.slice(0,20); localStorage.setItem('calc_hist',JSON.stringify(hist)); renderHist(); expr=String(v);} else if(k==='±'){ let m=expr.match(/(\d+\.?\d*)$/); if(m){ let start=expr.length-m[0].length; if(start>0 && (expr[start-1]==='-'||expr[start-1]==='\u2212')){ expr=expr.slice(0,start-1)+m[0]; } else { expr=expr.slice(0,start)+'-'+m[0]; } } } else {expr+=k} render(); }
-document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>press(b.dataset.k));
-document.addEventListener('keydown',e=>{ if(e.key>='0'&&e.key<='9'||['+','-','*','/','.','%','(',')'].includes(e.key)){press(e.key==='*'?'×':e.key==='/'?'÷':e.key==='-'?'−':e.key);e.preventDefault()} else if(e.key==='Enter'||e.key==='='){press('=');e.preventDefault()} else if(e.key==='Backspace'){press('⌫')} else if(e.key==='Escape'){press('C')} });
-
-
-function applyTheme(){document.documentElement.dataset.t=theme==='dark'?'dark':'light';$('themeBtn').textContent=theme==='dark'?'○':'◐'}
-$('themeBtn').onclick=()=>{theme=theme==='dark'?'light':'dark';localStorage.setItem('calc_theme',theme);applyTheme()};
-applyTheme();render();renderHist();
-// PWA: manifest + SW via Blob，單一檔案離線可用
-try{ const manifest={name:'計算器',short_name:'計算器',display:'standalone',background_color:'#111827',theme_color:'#111827',icons:[{src:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="%23111827"/><text x="50" y="68" font-size="55" text-anchor="middle" fill="white">🧮</text></svg>',sizes:'512x512',type:'image/svg+xml'}]}; const mUrl=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'})); const link=document.createElement('link'); link.rel='manifest'; link.href=mUrl; document.head.appendChild(link);
-if('serviceWorker' in navigator){ const sw=`self.addEventListener('install',e=>{e.waitUntil(caches.open('calc-v1').then(c=>c.addAll([location.href])))});self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))})`; const swUrl=URL.createObjectURL(new Blob([sw],{type:'text/javascript'})); navigator.serviceWorker.register(swUrl).catch(()=>{}); } }catch(e){}
+var expr='', theme='light';
+try{theme=localStorage.getItem('calc_theme')||'light'}catch(e){}
+var exprEl=document.getElementById('expr'), resEl=document.getElementById('res');
+function fmt(n){return isFinite(n)?Number(n).toLocaleString('en-US',{maximumFractionDigits:10}):'錯誤'}
+function calc(s){try{var e=s.split('×').join('*').split('÷').join('/').split('−').join('-').split('%').join('/100');return e?Function('return '+e)():0}catch(e){return NaN}}
+function complete(e){return e && !/[+\-×÷−(]$/.test(e) && (e.match(/\(/g)||[]).length===(e.match(/\)/g)||[]).length}
+function render(){
+  exprEl.textContent=expr;
+  if(!expr){resEl.textContent='0';return}
+  if(!complete(expr)){var m=expr.match(/(\d+\.?\d*%?)$/);resEl.textContent=m?fmt(calc(m[0])):'0';return}
+  var v=calc(expr);resEl.textContent=isNaN(v)?'0':fmt(v);
+}
+function press(k){
+  if(k==='C')expr='';
+  else if(k==='⌫')expr=expr.slice(0,-1);
+  else if(k==='='){if(!complete(expr))return;var v=calc(expr);if(isNaN(v)||!isFinite(v)){resEl.textContent='錯誤';return}expr=String(v)}
+  else if(k==='±'){var m=expr.match(/(\d+\.?\d*)$/);if(m){var s=expr.length-m[0].length;expr=(s>0&&(expr[s-1]==='-'||expr[s-1]==='−'))?expr.slice(0,s-1)+m[0]:expr.slice(0,s)+'-'+m[0]}}
+  else expr+=k;
+  render();
+}
+var btns=document.querySelectorAll('[data-k]');
+for(var i=0;i<btns.length;i++){(function(b){b.onclick=function(){press(b.getAttribute('data-k'))}})(btns[i])}
+document.addEventListener('keydown',function(e){
+  if((e.key>='0'&&e.key<='9')||['+','-','*','/','.','%','(',')'].indexOf(e.key)>=0){press(e.key==='*'?'×':e.key==='/'?'÷':e.key==='-'?'−':e.key);e.preventDefault()}
+  else if(e.key==='Enter'||e.key==='='){press('=');e.preventDefault()}
+  else if(e.key==='Backspace')press('⌫');
+  else if(e.key==='Escape')press('C');
+});
+function applyTheme(){document.documentElement.setAttribute('data-t',theme);document.getElementById('themeBtn').textContent=theme==='dark'?'○':'◐'}
+document.getElementById('themeBtn').onclick=function(){theme=theme==='dark'?'light':'dark';try{localStorage.setItem('calc_theme',theme)}catch(e){}applyTheme()};
+applyTheme();render();
 </script></body></html>
